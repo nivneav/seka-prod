@@ -1,0 +1,133 @@
+Am înțeles. Iată harta completă a proiectului, organizată exact cum ai cerut, într-un format simplu text, gata de copiat într-un `README.txt` sau documentație.
+
+Aici găsești unde este fiecare fișier și ce trebuie să modifici în el:
+
+---
+
+### 📂 RĂDĂCINA (Root)
+
+**`docker-compose.yml`**
+
+* **Ce face:** Pornește toată infrastructura (MySQL, Redis, Nginx, Backend).
+* **Modifică aici dacă:** Vrei să schimbi parolele bazei de date, porturile externe sau să crești numărul de replici (servere) Node.js (`replicas: 1` -> `2`).
+
+**`mysql/init.sql`**
+
+* **Ce face:** Creează tabelele în baza de date la prima pornire (`users`, `game_history`, `daily_missions`).
+* **Modifică aici dacă:** Vrei să adaugi coloane noi în baza de date sau să schimbi misiunile implicite.
+
+**`nginx/nginx.conf`**
+
+* **Ce face:** Este "ușa din față". Gestionează SSL (https), Load Balancing și Sticky Sessions pentru Socket.io.
+* **Modifică aici dacă:** Schimbi domeniul site-ului sau certificatele SSL.
+
+---
+
+### 📂 SRC (Backend Code)
+
+**`src/server.js`**
+
+* **Ce face:** **ENTRY POINT**. Inițializează Express, Socket.io și conectează Redis Adapter.
+* **Modifică aici dacă:** Vrei să schimbi portul serverului (3000) sau să adaugi middleware global.
+
+---
+
+### 📂 SRC/CONFIG
+
+**`src/config/db.js`**
+
+* **Ce face:** **CRITIC**. Gestionează conexiunea MySQL și Redis. Aici e logica de performanță (citește bani din Redis, salvează în MySQL).
+* **Modifică aici dacă:** Vrei să schimbi datele de conectare la DB sau logica de caching (cât timp stau datele în RAM).
+
+---
+
+### 📂 SRC/MODELS (Logica Jocului)
+
+**`src/models/Room.js`**
+
+* **Ce face:** **CENTRALA DE COMANDĂ**. Controlează fluxul unei mese (împarte cărți, cere pariuri, decide câștigătorul).
+* **Modifică aici dacă:** Vrei să schimbi timpii de așteptare (ex: 15 secunde per tură), ordinea fazelor jocului sau să adaugi o fază nouă.
+
+**`src/models/Deck.js`**
+
+* **Ce face:** Generează pachetul de cărți și le amestecă.
+* **Modifică aici dacă:** Vrei să scoți Jokerii sau să joci cu 52 de cărți.
+
+**`src/models/SekaRules.js`**
+
+* **Ce face:** Matematica pură. Calculează punctajele (33, 34, Svara).
+* **Modifică aici dacă:** Vrei să schimbi regulile de punctaj (ex: cât valorează o tripletă).
+
+---
+
+### 📂 SRC/MODELS/ROOM_LOGIC (Manageri)
+
+**`src/models/room_logic/PlayerManager.js`**
+
+* **Ce face:** Gestionează locurile la masă (0-6) și intrările/ieșirile. **IMPORTANT:** Aici se salvează banii în MySQL când userul iese (`persistToDisk`).
+* **Modifică aici dacă:** Vrei să schimbi nr. maxim de jucători sau condițiile de intrare la masă.
+
+**`src/models/room_logic/BettingManager.js`**
+
+* **Ce face:** Gestionează banii, pot-ul, pariurile, Fold și Raise.
+* **Modifică aici dacă:** Vrei să schimbi mizele minime, regulile de Blind sau cum se împarte pot-ul.
+
+**`src/models/room_logic/VotingManager.js`**
+
+* **Ce face:** Gestionează votul pentru Svara și Samovar.
+* **Modifică aici dacă:** Vrei să schimbi cine are voie să voteze sau costurile pentru a intra în Svara.
+
+---
+
+### 📂 SRC/ENGINES (Calcule Complexe)
+
+**`src/engines/RewardsEngine.js`**
+
+* **Ce face:** Gestionează **Bonusul Zilnic** și verifică progresul **Misiunilor**.
+* **Modifică aici dacă:** Vrei să schimbi suma bonusului zilnic (ex: din 1000 în 5000) sau logica de completare a misiunilor.
+
+**`src/engines/MatchmakingEngine.js`**
+
+* **Ce face:** Găsește automat o masă pentru "Joc Rapid".
+* **Modifică aici dacă:** Vrei să schimbi algoritmul prin care jucătorii sunt așezați la mese (ex: pe baza nivelului).
+
+---
+
+### 📂 SRC/CONTROLLERS (Interfața cu Userul)
+
+**`src/controllers/SocketGameController.js`**
+
+* **Ce face:** Primește comenzile de la joc (`join`, `bet`, `chat`) și le trimite la `Room.js`. Aici e și logica de **Chat**.
+* **Modifică aici dacă:** Adaugi comenzi noi de la frontend (ex: trimite cadou, emoji) sau vrei să pui filtre pe chat (cuvinte interzise).
+
+**`src/controllers/AuthController.js`**
+
+* **Ce face:** Gestionează Login-ul și Register-ul. Apelează `RewardsEngine` la login.
+* **Modifică aici dacă:** Vrei să schimbi ce date primește userul la login sau procesul de înregistrare.
+
+---
+
+### 📂 SRC/SERVICES (Global)
+
+**`src/services/SocketService.js`**
+
+* **Ce face:** Ascultă conexiunile noi și deconectările.
+* **Modifică aici dacă:** Vrei să adaugi un namespace nou de socket sau logici globale de conexiune.
+
+**`src/services/RoomService.js`**
+
+* **Ce face:** Ține evidența tuturor meselor active din memorie.
+* **Modifică aici dacă:** Vrei să schimbi cum sunt listate camerele în Lobby.
+
+---
+
+### 📂 SRC/VALIDATORS & UTILS
+
+**`src/validators/AuthValidators.js` & `GameValidators.js**`
+
+* **Ce face:** Verifică datele (email valid, parolă lungă, pariu pozitiv).
+* **Modifică aici dacă:** Vrei să schimbi regulile de validare (ex: user minim 5 caractere).
+
+**`src/utils/Logger.js`**
+
+* **Ce face:** Formatează logurile în consolă.

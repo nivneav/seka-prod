@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AION SEKA - Master Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+
+    <div class="header">
+         <a href="#" class="logo">
+            <div class="seka-logo-container is-loading" id="logoBox">
+                <div class="master-card c-black" data-id="S">
+                    <div class="morph-container">
+                        <div class="state-s"><div class="mc-pip tl">&#9824;</div><div class="mc-center">S</div><div class="mc-pip br">&#9824;</div></div>
+                        <div class="state-7"><div class="mc-pip tl">&#9824;</div><div class="mc-center" style="font-size:36px;">7</div><div class="mc-pip br">&#9824;</div></div>
+                    </div>
+                </div>
+                <div class="master-card c-red" data-id="E"><div class="mc-pip tl">&#9829;</div><div class="mc-center">E</div><div class="mc-pip br">&#9829;</div></div>
+                <div class="master-card c-black" data-id="K"><div class="mc-pip tl">&#9827;</div><div class="mc-center">K</div><div class="mc-pip br">&#9827;</div></div>
+                <div class="master-card c-red" data-id="A"><div class="mc-pip tl">&#9830;</div><div class="mc-center">A</div><div class="mc-pip br">&#9830;</div></div>
+            </div>
+        </a>
+
+        <div class="header-right">
+            <div class="settings-dock">
+                <button class="btn-square settings-trigger"><i class="fas fa-cog"></i></button>
+                <div class="hidden-tools">
+                    <button id="btn-sound" onclick="window.gameToggleSound()" class="btn-square"><i class="fas fa-volume-up"></i></button>
+                    <button id="btn-quality" onclick="window.gameToggleQuality()" class="btn-square"><i class="fas fa-bolt"></i></button>
+                    <button id="btn-fs" onclick="window.gameToggleFS()" class="btn-square"><i class="fas fa-expand"></i></button>
+                </div>
+            </div>
+            <button class="btn-square btn-exit" onclick="window.doAction('LEAVE')"><i class="fas fa-sign-out-alt"></i></button>
+        </div>
+    </div>
+
+    <div class="chat-widget">
+        <div class="chat-messages" id="chat-box">
+            <div class="chat-msg-line"><span class="chat-sys">SYSTEM:</span> <span class="chat-text">Bine ai venit.</span></div>
+        </div>
+        <div class="emoji-picker" id="emoji-picker">
+            <div class="emoji-item" onclick="addEmoji('😎')">😎</div>
+            <div class="emoji-item" onclick="addEmoji('🤑')">🤑</div>
+            <div class="emoji-item" onclick="addEmoji('🤬')">🤬</div>
+            <div class="emoji-item" onclick="addEmoji('😂')">😂</div>
+            <div class="emoji-item" onclick="addEmoji('💰')">💰</div>
+            <div class="emoji-item" onclick="addEmoji('🔥')">🔥</div>
+            <div class="emoji-item" onclick="addEmoji('❌')">❌</div>
+            <div class="emoji-item" onclick="addEmoji('✅')">✅</div>
+        </div>
+        <div class="chat-input-area">
+            <button class="chat-btn" onclick="toggleEmojiPicker()"><i class="far fa-smile"></i></button>
+            <input type="text" class="chat-input" id="chat-input" placeholder="Mesaj..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button class="chat-btn send" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <div id="game-area">
+        <div class="poker-table" id="main-table">
+            <div class="table-line"></div>
+            <div class="center-area" id="center-pot-area">
+                <div class="pot-wrapper">
+                    <div class="center-chip-icon"></div>
+                    <div class="pot-val"><span id="pot-amount">0</span></div>
+                </div>
+                <div id="game-status-text">WAITING...</div>
+            </div>
+            <div id="seats-container"></div>
+        </div>
+
+        <div id="voting-overlay">
+            <h1 id="vote-title" style="font-size:40px; color:#fbbf24; margin-bottom:20px;">VOTEAZĂ</h1>
+            <div style="display:flex; gap:20px;">
+                <button class="btn-game" style="background:#ef4444;" onclick="window.sendVote('NO')">NU</button>
+                <button class="btn-game" style="background:#10b981;" onclick="window.sendVote('YES')">DA</button>
+            </div>
+            <div id="vote-timer" style="margin-top:20px; font-size:24px; color:#fff;">10</div>
+        </div>
+    </div>
+
+    <div class="controls-wrapper">
+        <div class="raise-control-container">
+            <div class="raise-slider-wrapper" id="raise-slider-popup">
+                <div class="slider-value" id="slider-val-display">100</div>
+                <input type="range" id="raise-range" min="50" max="5000" step="50" value="100" oninput="updateSliderVal(this.value)">
+            </div>
+            
+            <button class="btn-game btn-showdown" id="btn-showdown" style="display:none; background: linear-gradient(135deg, #8b5cf6, #6d28d9);" onclick="window.doAction('SHOWDOWN')">SHOW</button>
+            <button class="btn-game btn-fold" id="btn-fold" onclick="window.doAction('FOLD')">FOLD</button>
+            <button class="btn-game btn-call" id="btn-call" onclick="window.doAction('CALL')"><span>CALL</span></button>
+            <button class="btn-game btn-raise" id="btn-raise" onclick="window.doAction('RAISE')">RAISE</button>
+        </div>
+    </div>
+
+    <div class="info-pill">
+        <div class="info-item"><div class="dot-status"></div> Live</div>
+        <div class="info-item">ID: <span id="room-id-text">#8842</span></div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="scripts/main.js?v=2"></script>
+</body>
+</html>

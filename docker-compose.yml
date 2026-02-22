@@ -1,0 +1,112 @@
+services:
+  # --- 1. BAZA DE DATE (High Memory) ---
+  mysql:
+    image: mysql:8.0
+    container_name: seka_mysql
+    # Configurare pentru a folosi cei 8GB RAM eficient:
+    # --innodb-buffer-pool-size=6G (Lăsăm 2GB pentru OS și conexiuni)
+    command: >
+      --default-authentication-plugin=mysql_native_password
+      --innodb-buffer-pool-size=6G
+      --max-connections=1000
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql_data:/var/lib/mysql
+    networks:
+      - seka_net
+    ports:
+    - "127.0.0.1:3306:3306" 
+    # ALOCARE RESURSE (8GB LIMITĂ)
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # --- 2. REDIS (Broker de mesaje între Backend-uri) ---
+  redis:
+    image: redis:alpine
+    container_name: seka_redis
+    command: redis-server --appendonly yes
+    restart: always
+    networks:
+      - seka_net
+    deploy:
+      resources:
+        limits:
+          memory: 1G # Redis e foarte eficient, 1GB e suficient
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # --- 3. BACKEND (2 Replici - Scalare) ---
+  backend:
+    build: ./backend
+    # Nu punem container_name aici pentru că vor fi mai multe (backend-1, backend-2)
+    restart: always
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_HOST: mysql
+      DB_USER: ${MYSQL_USER}
+      DB_PASS: ${MYSQL_PASSWORD}
+      DB_NAME: ${MYSQL_DATABASE}
+      REDIS_HOST: redis
+      ASSET_URL: "https://seka-assets.com"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - seka_net
+    # SCALARE & RESURSE
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          memory: 2G # 2GB per container
+          cpus: '1.5' # Maxim 1.5 nuclee per container (dacă ai CPU multicore)
+
+  # --- 4. NGINX (Load Balancer & Gateway) ---
+  nginx:
+    image: nginx:alpine
+    container_name: seka_nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+      - ./backend/public:/usr/share/nginx/html:ro
+    depends_on:
+      - backend
+    networks:
+      - seka_net
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+# --- REȚEA ---
+networks:
+  seka_net:
+    driver: bridge
+
+# --- VOLUME ---
+volumes:
+  mysql_data:

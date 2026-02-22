@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLAY SEKA - Master Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Roboto+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* === CSS VARIABLES === */
+        :root {
+            --bg-dark: #050608;
+            --bg-radial: radial-gradient(circle at 50% 50%, #151925 0%, #050608 100%);
+            --table-felt: #202736;
+            --table-border: #0e1116;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-blue: #3b82f6;
+            --accent-gold: #fbbf24;
+            --text-white: #ffffff;
+            --text-gray: #94a3b8;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg-dark);
+            height: 100vh;
+            font-family: 'Manrope', sans-serif;
+            color: var(--text-white);
+            overflow: hidden;
+        }
+
+        /* === ANIMATED BACKGROUND === */
+        .bg-glow {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-radial);
+            z-index: 0;
+        }
+
+        .bg-glow::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 30% 20%, rgba(16, 185, 129, 0.04) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 80%, rgba(59, 130, 246, 0.04) 0%, transparent 50%);
+            animation: bgDrift 20s ease-in-out infinite alternate;
+        }
+
+        .bg-glow::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at 50% 40%, rgba(16, 185, 129, 0.025) 0%, transparent 60%);
+            animation: bgPulse 6s ease-in-out infinite;
+        }
+
+        @keyframes bgDrift {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-3%, -3%) rotate(2deg); }
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* === GOLD PARTICLES === */
+        .gold-particle-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0; 
+            overflow: hidden;
+        }
+
+        .gold-speck {
+            position: absolute;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            opacity: 0;
+            box-shadow: 0 0 4px var(--accent-gold);
+            animation: riseUp linear infinite;
+        }
+
+        @keyframes riseUp {
+            0% { transform: translateY(110vh) translateX(0); opacity: 0; }
+            20% { opacity: 0.5; }
+            50% { opacity: 0.8; transform: translateY(50vh) translateX(20px); }
+            80% { opacity: 0.4; }
+            100% { transform: translateY(-10vh) translateX(-10px); opacity: 0; }
+        }
+
+        /* === BACKGROUND CARDS === */
+        .card-particles {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .floating-card {
+            position: absolute;
+            width: 36px;
+            height: 52px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.02) 100%);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            opacity: 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .floating-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 5px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .floating-card:nth-child(1)  { left: 5%;  animation: floatPath1 24s ease-in-out infinite; animation-delay: -5s; }
+        .floating-card:nth-child(2)  { left: 15%; animation: floatPath2 20s ease-in-out infinite; animation-delay: -15s; }
+        .floating-card:nth-child(3)  { left: 28%; animation: floatPath3 26s ease-in-out infinite; animation-delay: -2s; }
+        .floating-card:nth-child(4)  { left: 42%; animation: floatPath4 22s ease-in-out infinite; animation-delay: -18s; }
+        .floating-card:nth-child(5)  { left: 58%; animation: floatPath1 25s ease-in-out infinite; animation-delay: -8s; }
+        .floating-card:nth-child(6)  { left: 70%; animation: floatPath3 21s ease-in-out infinite; animation-delay: -12s; }
+        .floating-card:nth-child(7)  { left: 82%; animation: floatPath2 23s ease-in-out infinite; animation-delay: -4s; }
+        .floating-card:nth-child(8)  { left: 92%; animation: floatPath4 27s ease-in-out infinite; animation-delay: -20s; }
+        .floating-card:nth-child(9)  { left: 10%; animation: floatPath3 28s ease-in-out infinite; animation-delay: -9s; }
+        .floating-card:nth-child(10) { left: 48%; animation: floatPath1 22s ease-in-out infinite; animation-delay: -1s; }
+        .floating-card:nth-child(11) { left: 75%; animation: floatPath4 24s ease-in-out infinite; animation-delay: -14s; }
+        .floating-card:nth-child(12) { left: 35%; animation: floatPath2 26s ease-in-out infinite; animation-delay: -6s; }
+
+        @keyframes floatPath1 {
+            0%    { transform: translateY(110vh) rotate(0deg) scale(0.8); opacity: 0; }
+            5%    { opacity: 0.35; }
+            25%   { transform: translateY(70vh) rotate(45deg) translateX(30px) scale(1); }
+            50%   { transform: translateY(40vh) rotate(90deg) translateX(-20px) scale(0.9); opacity: 0.4; }
+            75%   { transform: translateY(15vh) rotate(135deg) translateX(15px) scale(1.05); }
+            95%   { opacity: 0.3; }
+            100%  { transform: translateY(-10vh) rotate(180deg) translateX(0) scale(0.85); opacity: 0; }
+        }
+        @keyframes floatPath2 {
+            0%    { transform: translateY(110vh) rotate(10deg) scale(0.9); opacity: 0; }
+            5%    { opacity: 0.3; }
+            30%   { transform: translateY(65vh) rotate(-30deg) translateX(-40px) scale(1.1); }
+            60%   { transform: translateY(30vh) rotate(60deg) translateX(25px) scale(0.95); opacity: 0.45; }
+            90%   { transform: translateY(5vh) rotate(-120deg) translateX(-10px) scale(1); }
+            100%  { transform: translateY(-10vh) rotate(-150deg) scale(0.8); opacity: 0; }
+        }
+        @keyframes floatPath3 {
+            0%    { transform: translateY(110vh) rotate(-20deg) scale(1); opacity: 0; }
+            8%    { opacity: 0.4; }
+            35%   { transform: translateY(60vh) rotate(40deg) translateX(50px) scale(0.85); }
+            65%   { transform: translateY(25vh) rotate(-50deg) translateX(-35px) scale(1.1); opacity: 0.35; }
+            100%  { transform: translateY(-10vh) rotate(200deg) translateX(10px) scale(0.9); opacity: 0; }
+        }
+        @keyframes floatPath4 {
+            0%    { transform: translateY(110vh) rotate(15deg) scale(0.85); opacity: 0; }
+            6%    { opacity: 0.35; }
+            40%   { transform: translateY(55vh) rotate(-60deg) translateX(-25px) scale(1.05); }
+            70%   { transform: translateY(20vh) rotate(80deg) translateX(40px) scale(0.9); opacity: 0.4; }
+            100%  { transform: translateY(-10vh) rotate(-170deg) translateX(-15px) scale(1); opacity: 0; }
+        }
+
+        /* === HEADER === */
+        .header {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 80px;
+            padding: 0 30px;
+            display: flex;
+            justify-content: flex-end; /* Logo ascuns, butoane dreapta */
+            align-items: center;
+            z-index: 1000;
+            background: linear-gradient(to bottom, rgba(5,6,8,0.9) 0%, transparent 100%);
+        }
+
+        .logo { display: none; }
+
+        /* === SEKA LOGO CARDS === */
+        .seka-logo-container {
+            position: absolute;
+            width: 180px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            font-family: 'Manrope', sans-serif;
+            transform: scale(0.65);
+            transform-origin: left center;
+            left: 0;
+        }
+
+        .master-card {
+            position: absolute;
+            width: 50px;
+            height: 72px;
+            background: linear-gradient(145deg, #ffffff 0%, #f8f8f8 100%);
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), 0 0 1px rgba(0, 0, 0, 0.1) inset, inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-origin: 50% 180%;
+            transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1.1), box-shadow 0.6s ease, opacity 0.6s ease;
+            will-change: transform;
+            z-index: 1;
+        }
+
+        .master-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.03) 100%);
+            border-radius: 6px;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .mc-center {
+            font-size: 28px;
+            font-weight: 800;
+            line-height: 1;
+            margin-top: -2px;
+            transition: 0.4s;
+        }
+
+        .mc-pip {
+            position: absolute;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.4s;
+        }
+
+        .mc-pip.tl { top: 3px; left: 3px; }
+        .mc-pip.br { bottom: 3px; right: 3px; }
+        .c-red { color: #c41e3a; }
+        .c-black { color: #1a1a1a; }
+
+        /* Default resting position (stacked) */
+        .master-card[data-id="S"] { z-index: 10; transform: translate(-2px, 1px) rotate(-3deg); }
+        .master-card[data-id="E"] { z-index: 9; transform: translate(3px, -1px) rotate(2deg); }
+        .master-card[data-id="K"] { z-index: 8; transform: translate(-4px, 2px) rotate(-5deg); }
+        .master-card[data-id="A"] { z-index: 7; transform: translate(5px, 0px) rotate(4deg); }
+
+        /* Loading state: cards hidden */
+        .seka-logo-container.is-loading .master-card {
+            opacity: 0;
+            transform: translateY(-60px) scale(0.8) !important;
+            box-shadow: 0 0 0 transparent;
+        }
+
+        /* Hover Spread on Header (daca ar fi vizibil) */
+        .seka-logo-container:hover .master-card {
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            transition-delay: 0s !important;
+        }
+
+        /* Morph Animation 7 */
+        .morph-container {
+            position: relative;
+            width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .state-s, .state-7 {
+            position: absolute; width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+            top: 0; left: 0; transition: all 0.5s ease-in-out;
+        }
+        .state-s { opacity: 1; transform: scale(1) rotate(0deg); filter: blur(0); }
+        .state-7 { opacity: 0; transform: scale(0.8) rotate(10deg); filter: blur(2px); }
+        .seka-logo-container.show-seven .state-s { opacity: 0; transform: scale(1.2); filter: blur(2px); }
+        .seka-logo-container.show-seven .state-7 { opacity: 1; transform: scale(1) rotate(0deg); filter: blur(0); transition-delay: 0.3s; }
+        .seka-logo-container:hover .state-s, .seka-logo-container:hover .state-7 { transition-duration: 0.2s; transition-delay: 0s; }
+
+        /* === HERO SPREAD CARDS (Central) === */
+        .hero-logo-large {
+            position: relative;
+            width: 340px; height: 180px;
+            margin-bottom: 28px;
+            perspective: 1000px;
+        }
+        .hero-logo-large .seka-logo-container {
+            transform: scale(1.6);
+            transform-origin: center center;
+            left: 50%; top: 50%;
+            margin-left: -90px; margin-top: -50px;
+            transform-style: preserve-3d;
+        }
+
+        /* --- SUPER SMOOTH SLOW MOTION DEAL --- */
+        /* Duration increased to 1.8s for elegance */
+
+        /* 1. S - Stanga */
+        @keyframes smoothDealS {
+            0% { 
+                opacity: 0; 
+                transform: translateY(-80vh) translateX(0) scale(1.2) rotate(5deg); 
+            }
+            60% { 
+                opacity: 1; 
+                /* Overshoot fin, fara smucituri */
+                transform: translateY(10px) translateX(-55px) scale(1.02) rotate(-20deg); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: translateX(-52px) rotate(-18deg) translateY(-6px) scale(1); 
+            }
+        }
+
+        /* 2. E - Centru Stanga */
+        @keyframes smoothDealE {
+            0% { 
+                opacity: 0; 
+                transform: translateY(-80vh) translateX(0) scale(1.2) rotate(2deg); 
+            }
+            60% { 
+                opacity: 1; 
+                transform: translateY(5px) translateX(-18px) scale(1.02) rotate(-8deg); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: translateX(-17px) rotate(-6deg) translateY(-2px) scale(1); 
+            }
+        }
+
+        /* 3. K - Centru Dreapta */
+        @keyframes smoothDealK {
+            0% { 
+                opacity: 0; 
+                transform: translateY(-80vh) translateX(0) scale(1.2) rotate(-2deg); 
+            }
+            60% { 
+                opacity: 1; 
+                transform: translateY(5px) translateX(18px) scale(1.02) rotate(8deg); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: translateX(17px) rotate(6deg) translateY(-2px) scale(1); 
+            }
+        }
+
+        /* 4. A - Dreapta */
+        @keyframes smoothDealA {
+            0% { 
+                opacity: 0; 
+                transform: translateY(-80vh) translateX(0) scale(1.2) rotate(-5deg); 
+            }
+            60% { 
+                opacity: 1; 
+                transform: translateY(10px) translateX(55px) scale(1.02) rotate(20deg); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: translateX(52px) rotate(18deg) translateY(-6px) scale(1); 
+            }
+        }
+
+        /* Aplicam animatiile cu timp si bezier customizat pentru 'ease-in-out smooth' */
+        .hero-logo-large .seka-logo-container.is-dealing .master-card {
+            opacity: 0;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+
+        /* Timp marit la 1.8s si delay-uri mai mari pentru ritm */
+        .hero-logo-large .seka-logo-container.is-dealing .master-card[data-id="S"] {
+            animation: smoothDealS 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            animation-delay: 0.1s; z-index: 10;
+        }
+        .hero-logo-large .seka-logo-container.is-dealing .master-card[data-id="E"] {
+            animation: smoothDealE 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            animation-delay: 0.3s; z-index: 9;
+        }
+        .hero-logo-large .seka-logo-container.is-dealing .master-card[data-id="K"] {
+            animation: smoothDealK 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            animation-delay: 0.5s; z-index: 8;
+        }
+        .hero-logo-large .seka-logo-container.is-dealing .master-card[data-id="A"] {
+            animation: smoothDealA 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            animation-delay: 0.7s; z-index: 7;
+        }
+
+
+        /* 2. SPREAD STATE (POZITIA FINALA STATICA) */
+        .hero-logo-large .seka-logo-container.is-spread .master-card[data-id="S"] { transform: translateX(-52px) rotate(-18deg) translateY(-6px); z-index: 10; }
+        .hero-logo-large .seka-logo-container.is-spread .master-card[data-id="E"] { transform: translateX(-17px) rotate(-6deg) translateY(-2px); z-index: 9; }
+        .hero-logo-large .seka-logo-container.is-spread .master-card[data-id="K"] { transform: translateX(17px) rotate(6deg) translateY(-2px); z-index: 8; }
+        .hero-logo-large .seka-logo-container.is-spread .master-card[data-id="A"] { transform: translateX(52px) rotate(18deg) translateY(-6px); z-index: 7; }
+
+        .hero-logo-large .seka-logo-container.is-spread .master-card {
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5), 0 0 1px rgba(0, 0, 0, 0.1) inset, inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            opacity: 1;
+        }
+
+        /* Hover on spread cards */
+        .hero-logo-large .seka-logo-container.is-spread:hover .master-card {
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            transition-delay: 0s !important;
+        }
+        .hero-logo-large .seka-logo-container.is-spread:hover .master-card[data-id="S"] { transform: translateX(-58px) rotate(-22deg) translateY(-12px); }
+        .hero-logo-large .seka-logo-container.is-spread:hover .master-card[data-id="E"] { transform: translateX(-19px) rotate(-7deg) translateY(-6px); }
+        .hero-logo-large .seka-logo-container.is-spread:hover .master-card[data-id="K"] { transform: translateX(19px) rotate(7deg) translateY(-6px); }
+        .hero-logo-large .seka-logo-container.is-spread:hover .master-card[data-id="A"] { transform: translateX(58px) rotate(22deg) translateY(-12px); }
+
+        /* Glow under spread cards */
+        .hero-logo-large::after {
+            content: '';
+            position: absolute;
+            bottom: 10px; left: 50%;
+            transform: translateX(-50%);
+            width: 240px; height: 40px;
+            background: radial-gradient(ellipse, rgba(16, 185, 129, 0.12) 0%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 1s ease 0.6s;
+            pointer-events: none;
+        }
+        .hero-logo-large.glow-active::after { opacity: 1; }
+
+        /* === NAV BUTTONS === */
+        .header-right { display: flex; align-items: center; gap: 10px; }
+        .btn-nav-text {
+            height: 40px; padding: 0 16px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            color: rgba(255, 255, 255, 0.7);
+            display: flex; align-items: center; justify-content: center;
+            gap: 8px; cursor: pointer;
+            font-size: 13px; font-family: 'Manrope', sans-serif; font-weight: 700;
+            transition: all 0.2s ease; text-decoration: none; white-space: nowrap;
+        }
+        .btn-nav-text:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.4); color: white; }
+        .btn-nav-text.primary { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.3); color: var(--accent-green); }
+        .btn-nav-text.primary:hover { background: rgba(16, 185, 129, 0.25); border-color: rgba(16, 185, 129, 0.5); color: var(--accent-green); }
+
+        /* === HERO SECTION === */
+        .hero {
+            position: relative; z-index: 1;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            height: 100vh; text-align: center; padding: 0 30px;
+        }
+
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            border-radius: 20px; padding: 6px 16px;
+            font-family: 'Roboto Mono', monospace; font-size: 11px; font-weight: 700;
+            color: var(--accent-gold); text-transform: uppercase; letter-spacing: 1px;
+            margin-bottom: 24px;
+        }
+        .hero-badge-dot {
+            width: 6px; height: 6px;
+            background: var(--accent-gold); border-radius: 50%;
+            animation: badgePulse 2s infinite;
+        }
+        @keyframes badgePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        .hero h1 { font-size: 56px; font-weight: 800; color: var(--text-white); line-height: 1.1; margin-bottom: 8px; letter-spacing: -1px; }
+        .hero h1 .text-accent {
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .hero-subtitle { font-size: 14px; font-weight: 800; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 4px; margin-bottom: 18px; }
+        .hero-description { font-size: 15px; color: var(--text-gray); max-width: 460px; line-height: 1.6; margin-bottom: 36px; }
+
+        .hero-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: center; }
+
+        .btn-primary {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 14px 36px; background: var(--accent-green);
+            border: none; border-radius: 12px; color: #050608;
+            font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 800;
+            cursor: pointer; transition: all 0.3s ease; text-transform: uppercase;
+            letter-spacing: 1px; box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3); text-decoration: none;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(16, 185, 129, 0.4); background: #0fd991; }
+
+        .btn-secondary {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 14px 36px; background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(8px); border: 1px solid var(--glass-border);
+            border-radius: 12px; color: var(--text-white);
+            font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 800;
+            cursor: pointer; transition: all 0.3s ease; text-transform: uppercase;
+            letter-spacing: 1px; text-decoration: none;
+        }
+        .btn-secondary:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.08); }
+
+        /* === LIVE STATS === */
+        .live-stats { display: flex; gap: 48px; margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--glass-border); }
+        .live-stat { text-align: center; }
+        .live-stat-value { font-family: 'Roboto Mono', monospace; font-size: 26px; font-weight: 800; color: var(--text-white); }
+        .live-stat-value .live-dot {
+            display: inline-block; width: 8px; height: 8px;
+            background: var(--accent-green); border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-green); margin-right: 6px;
+            animation: badgePulse 2s infinite;
+        }
+        .live-stat-label { font-family: 'Roboto Mono', monospace; font-size: 10px; color: var(--text-gray); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+        /* === MODAL === */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(5, 6, 8, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 2000;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-overlay.active .modal { transform: translateY(0) scale(1); opacity: 1; }
+
+        .modal {
+            background: rgba(15, 17, 22, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            width: 100%; max-width: 380px;
+            padding: 32px 28px;
+            position: relative;
+            transform: translateY(20px) scale(0.95);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1.1);
+            max-height: 90vh; overflow-y: auto;
+        }
+        .modal::-webkit-scrollbar { width: 4px; }
+        .modal::-webkit-scrollbar-track { background: transparent; }
+        .modal::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+
+        .modal-close {
+            position: absolute; top: 14px; right: 14px;
+            width: 32px; height: 32px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px; color: var(--text-gray);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 12px; transition: all 0.2s;
+        }
+        .modal-close:hover { background: rgba(255, 255, 255, 0.1); color: var(--text-white); border-color: rgba(255, 255, 255, 0.2); }
+
+        .modal-header { margin-bottom: 24px; }
+        .modal-header h2 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+        .modal-header .modal-subtitle { font-family: 'Roboto Mono', monospace; font-size: 11px; color: var(--text-gray); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* === FORM === */
+        .form-group { margin-bottom: 14px; }
+        .form-label { display: block; font-size: 11px; font-weight: 800; color: var(--text-gray); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+        
+        .form-input {
+            width: 100%; height: 44px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px; padding: 0 14px;
+            color: var(--text-white);
+            font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 600;
+            transition: all 0.2s; outline: none;
+        }
+        .form-input::placeholder { color: rgba(148, 163, 184, 0.5); }
+        .form-input:focus { border-color: rgba(16, 185, 129, 0.5); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); background: rgba(0, 0, 0, 0.6); }
+
+        .form-input-icon { position: relative; }
+        .form-input-icon .form-input { padding-left: 40px; }
+        
+        /* Aici am adaugat padding-right pentru inputurile de tip parola ca sa nu se scrie peste ochi */
+        .form-input-icon input[type="password"],
+        .form-input-icon input.has-eye { padding-right: 40px; }
+
+        /* Orice iconiță pusă direct în container va fi aliniată la stânga */
+        .form-input-icon > i {
+            position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+            color: var(--text-gray); font-size: 13px; pointer-events: none;
+        }
+
+        /* Pozitionare imbunatatita pentru ochi */
+        .form-input-icon .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-gray);
+            cursor: pointer;
+            font-size: 13px;
+            padding: 4px;
+            pointer-events: auto;
+            transition: color 0.2s;
+            z-index: 10; /* Asigura ca e deasupra */
+        }
+        .form-input-icon .toggle-password:hover { color: var(--text-white); }
+
+        .form-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+        .form-check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .form-check input[type="checkbox"] {
+            appearance: none; width: 16px; height: 16px;
+            background: rgba(0, 0, 0, 0.4); border: 1px solid var(--glass-border);
+            border-radius: 4px; cursor: pointer; position: relative; transition: all 0.2s; flex-shrink: 0;
+        }
+        .form-check input[type="checkbox"]:checked { background: var(--accent-green); border-color: var(--accent-green); }
+        .form-check input[type="checkbox"]:checked::after {
+            content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900;
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            font-size: 9px; color: #050608;
+        }
+        .form-check span { font-size: 12px; color: var(--text-gray); font-weight: 600; }
+        
+        .form-link { font-size: 12px; color: var(--accent-green); text-decoration: none; font-weight: 700; transition: color 0.2s; cursor: pointer; }
+        .form-link:hover { color: #0fd991; }
+
+        .btn-submit {
+            width: 100%; height: 46px; background: var(--accent-green);
+            border: none; border-radius: 10px; color: #050608;
+            font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 800;
+            cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+            transition: all 0.3s; display: flex; align-items: center; justify-content: center;
+            gap: 10px; box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+        }
+        .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 25px rgba(16, 185, 129, 0.4); background: #0fd991; }
+        .btn-submit:active { transform: translateY(0); }
+
+        .divider { display: flex; align-items: center; gap: 14px; margin: 18px 0; }
+        .divider-line { flex: 1; height: 1px; background: var(--glass-border); }
+        .divider-text { font-family: 'Roboto Mono', monospace; font-size: 10px; color: var(--text-gray); text-transform: uppercase; letter-spacing: 1px; }
+
+        .btn-google {
+            width: 100%; height: 44px; background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--glass-border); border-radius: 10px;
+            color: var(--text-white); font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 700;
+            cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn-google:hover { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.06); transform: translateY(-1px); }
+        .btn-google svg { width: 16px; height: 16px; }
+
+        .modal-switch { text-align: center; margin-top: 18px; font-size: 13px; color: var(--text-gray); }
+        .modal-switch a { color: var(--accent-green); text-decoration: none; font-weight: 800; transition: color 0.2s; }
+        .modal-switch a:hover { color: #0fd991; }
+
+        /* === ENTRY ANIMATIONS === */
+        @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeSlideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeScale { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        .animate-in { opacity: 0; animation: fadeSlideUp 0.6s ease forwards; }
+        .animate-down { opacity: 0; animation: fadeSlideDown 0.5s ease forwards; }
+        .animate-scale { opacity: 0; animation: fadeScale 0.5s ease forwards; }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        .delay-5 { animation-delay: 0.5s; }
+        .delay-6 { animation-delay: 0.6s; }
+        .delay-7 { animation-delay: 0.7s; }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 38px; }
+            .hero-subtitle { font-size: 12px; letter-spacing: 3px; }
+            .hero-description { font-size: 14px; }
+            .live-stats { flex-direction: column; gap: 16px; }
+            .hero-actions { flex-direction: column; width: 100%; }
+            .hero-actions .btn-primary, .hero-actions .btn-secondary { width: 100%; justify-content: center; }
+            .header { padding: 0 16px; }
+            .header-right .btn-nav-text span.hide-mobile { display: none; }
+            .modal { margin: 16px; padding: 28px 22px; max-width: 360px; }
+        }
+        @media (max-width: 480px) {
+            .hero h1 { font-size: 30px; }
+            .hero-logo-large { transform: scale(0.8); margin-bottom: 12px; }
+            .live-stats { gap: 12px; }
+            .live-stat-value { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow"></div>
+
+    <div class="card-particles">
+        <div class="floating-card" style="color: #c41e3a;">&#9829;</div>
+        <div class="floating-card" style="color: #818181;">&#9824;</div>
+        <div class="floating-card" style="color: #c41e3a;">&#9830;</div>
+        <div class="floating-card" style="color: #818181;">&#9827;</div>
+        <div class="floating-card" style="color: #c41e3a;">&#9829;</div>
+        <div class="floating-card" style="color: #818181;">&#9824;</div>
+        <div class="floating-card" style="color: #c41e3a;">&#9830;</div>
+        <div class="floating-card" style="color: #818181;">&#9827;</div>
+        <div class="floating-card" style="color: #c41e3a;">&#9829;</div>
+        <div class="floating-card" style="color: #818181;">&#9824;</div>
+        <div class="floating-card" style="color: #c41e3a;">&#9830;</div>
+        <div class="floating-card" style="color: #818181;">&#9827;</div>
+    </div>
+
+    <div class="header animate-down">
+        <a href="#" class="logo">
+            <div class="seka-logo-container is-loading" id="logoBox">
+                <div class="master-card c-black" data-id="S">
+                    <div class="morph-container">
+                        <div class="state-s">
+                            <div class="mc-pip tl">&#9824;</div>
+                            <div class="mc-center">S</div>
+                            <div class="mc-pip br">&#9824;</div>
+                        </div>
+                        <div class="state-7">
+                            <div class="mc-pip tl">&#9824;</div>
+                            <div class="mc-center" style="font-size:36px;">7</div>
+                            <div class="mc-pip br">&#9824;</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="master-card c-red" data-id="E">
+                    <div class="mc-pip tl">&#9829;</div><div class="mc-center">E</div><div class="mc-pip br">&#9829;</div>
+                </div>
+                <div class="master-card c-black" data-id="K">
+                    <div class="mc-pip tl">&#9827;</div><div class="mc-center">K</div><div class="mc-pip br">&#9827;</div>
+                </div>
+                <div class="master-card c-red" data-id="A">
+                    <div class="mc-pip tl">&#9830;</div><div class="mc-center">A</div><div class="mc-pip br">&#9830;</div>
+                </div>
+            </div>
+        </a>
+        <div class="header-right">
+            <button class="btn-nav-text" onclick="openModal('login')">
+                <i class="fas fa-user"></i><span class="hide-mobile">Conectare</span>
+            </button>
+            <button class="btn-nav-text primary" onclick="openModal('register')">
+                <i class="fas fa-play"></i><span class="hide-mobile">Joaca Acum</span>
+            </button>
+        </div>
+    </div>
+
+    <section class="hero">
+        <div class="hero-logo-large animate-scale delay-1" id="heroLogoWrap">
+            <div class="seka-logo-container is-loading is-dealing" id="heroLogo">
+                <div class="master-card c-black" data-id="S">
+                    <div class="morph-container">
+                        <div class="state-s">
+                            <div class="mc-pip tl">&#9824;</div><div class="mc-center">S</div><div class="mc-pip br">&#9824;</div>
+                        </div>
+                        <div class="state-7">
+                            <div class="mc-pip tl">&#9824;</div><div class="mc-center" style="font-size:36px;">7</div><div class="mc-pip br">&#9824;</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="master-card c-red" data-id="E">
+                    <div class="mc-pip tl">&#9829;</div><div class="mc-center">E</div><div class="mc-pip br">&#9829;</div>
+                </div>
+                <div class="master-card c-black" data-id="K">
+                    <div class="mc-pip tl">&#9827;</div><div class="mc-center">K</div><div class="mc-pip br">&#9827;</div>
+                </div>
+                <div class="master-card c-red" data-id="A">
+                    <div class="mc-pip tl">&#9830;</div><div class="mc-center">A</div><div class="mc-pip br">&#9830;</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-badge animate-in delay-3">
+            <div class="hero-badge-dot"></div>Beta Testing
+        </div>
+        <h1 class="animate-in delay-4">PLAY <span class="text-accent">SEKA</span></h1>
+        <div class="hero-subtitle animate-in delay-5">Master Edition</div>
+        <p class="hero-description animate-in delay-5">
+            Jocul de carti clasic Seka, reinventat pentru era digitala. 
+            Joaca cu prieteni sau provocatori din toata lumea in timp real.
+        </p>
+
+        <div class="hero-actions animate-in delay-6">
+            <button class="btn-primary" onclick="openModal('register')">
+                <i class="fas fa-play"></i>Incepe sa Joci
+            </button>
+            <button class="btn-secondary" onclick="openModal('login')">
+                <i class="fas fa-sign-in-alt"></i>Am deja cont
+            </button>
+        </div>
+
+        <div class="live-stats animate-in delay-7">
+            <div class="live-stat">
+                <div class="live-stat-value"><span class="live-dot"></span><span id="live-players">1</span></div>
+                <div class="live-stat-label">Jucatori Online</div>
+            </div>
+            <div class="live-stat">
+                <div class="live-stat-value">5</div>
+                <div class="live-stat-label">Mese Active</div>
+            </div>
+            <div class="live-stat">
+                <div class="live-stat-value">12ms</div>
+                <div class="live-stat-label">Latenta</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="modal-overlay" id="modal-login">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModals()"><i class="fas fa-times"></i></button>
+            <div class="modal-header">
+                <h2>Bine ai revenit</h2>
+                <p class="modal-subtitle">Conecteaza-te la contul tau</p>
+            </div>
+            
+            <div id="login-error" class="error-message"></div> <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <div class="form-input-icon">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="login-username" class="form-input" placeholder="Numele tau in joc" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Parola</label>
+                    <div class="form-input-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" class="form-input has-eye" id="login-password" placeholder="Introdu parola" required>
+                        <button type="button" class="toggle-password" onclick="togglePass('login-password', this)">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label class="form-check">
+                        <input type="checkbox" checked><span>Tine-ma minte</span>
+                    </label>
+                    <a href="#" class="form-link" onclick="switchModal('forgot')">Am uitat parola</a>
+                </div>
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-sign-in-alt"></i>Conectare
+                </button>
+            </form>
+            <div class="divider">
+                <div class="divider-line"></div><div class="divider-text">sau</div><div class="divider-line"></div>
+            </div>
+            <button class="btn-google" onclick="googleAuth()">
+                <svg viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                Continua cu Google
+            </button>
+            <div class="modal-switch">
+                Nu ai cont? <a href="#" onclick="switchModal('register')">Creeaza unul</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-forgot">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModals()"><i class="fas fa-times"></i></button>
+            <div class="modal-header">
+                <h2>Resetare Parola</h2>
+                <p class="modal-subtitle">Introdu email-ul pentru a reseta parola</p>
+            </div>
+            <form onsubmit="return false;">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <div class="form-input-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" class="form-input" placeholder="email@exemplu.com">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 24px;">
+                    <p style="font-size: 13px; color: var(--text-gray); line-height: 1.5;">
+                        Iti vom trimite un link securizat pentru a-ti putea alege o parola noua.
+                    </p>
+                </div>
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-paper-plane"></i>Trimite Link
+                </button>
+            </form>
+            <div class="modal-switch">
+                Ti-ai amintit? <a href="#" onclick="switchModal('login')">Inapoi la conectare</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-register">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModals()"><i class="fas fa-times"></i></button>
+            <div class="modal-header">
+                <h2>Creeaza Cont</h2>
+                <p class="modal-subtitle">Intra in joc in cateva secunde</p>
+            </div>
+            
+            <div id="reg-error" class="error-message"></div> <form onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label class="form-label">Nume de Jucator</label>
+                    <div class="form-input-icon">
+                        <i class="fas fa-gamepad"></i>
+                        <input type="text" id="reg-username" class="form-input" placeholder="Alege un username" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <div class="form-input-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="reg-email" class="form-input" placeholder="email@exemplu.com" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Parola</label>
+                    <div class="form-input-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="reg-pass" class="form-input has-eye" placeholder="Minim 8 caractere" required>
+                        <button type="button" class="toggle-password" onclick="togglePass('reg-pass', this)">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-row" style="margin-bottom: 20px;">
+                    <label class="form-check">
+                        <input type="checkbox" required><span>Accept <a href="#" class="form-link">Termenii</a></span>
+                    </label>
+                </div>
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-user-plus"></i>Creeaza Cont
+                </button>
+            </form>
+            <div class="divider">
+                <div class="divider-line"></div><div class="divider-text">sau</div><div class="divider-line"></div>
+            </div>
+            <button class="btn-google" onclick="googleAuth()">
+                <svg viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                Continua cu Google
+            </button>
+            <div class="modal-switch">
+                Ai deja cont? <a href="#" onclick="switchModal('login')">Conecteaza-te</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === COMUNICARE CU SERVERUL BACKEND ===
+        const API_BASE_URL = "https://api.playseka.com";
+
+        async function handleLogin(event) {
+            event.preventDefault(); 
+            const u = document.getElementById('login-username').value;
+            const p = document.getElementById('login-password').value;
+            const errBox = document.getElementById('login-error');
+
+            errBox.style.display = 'none';
+
+            try {
+                // MODIFICAT: Acum merge direct pe /auth/login
+                const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: u, password: p })
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    const serverUser = result.data.user; 
+                    const sessionData = {
+                        id: serverUser.id,
+                        username: serverUser.username,
+                        chips: serverUser.chips,
+                        avatar: serverUser.avatar || 'U',
+                        email: serverUser.email
+                    };
+
+                    sessionStorage.setItem('seka_user', JSON.stringify(sessionData));
+                    
+                    if (serverUser.bonusInfo && serverUser.bonusInfo.received) {
+                        alert(`🎁 BONUS ZILNIC: Ai primit ${serverUser.bonusInfo.amount} chips!`);
+                    }
+                    window.location.href = 'lobby.html';
+                } else {
+                    errBox.innerText = result.message || "Date incorecte";
+                    errBox.style.display = 'block';
+                }
+            } catch (error) {
+                console.error("Eroare rețea:", error);
+                errBox.innerText = "Nu mă pot conecta la server.";
+                errBox.style.display = 'block';
+            }
+        }
+
+        async function handleRegister(event) {
+            event.preventDefault();
+            const u = document.getElementById('reg-username').value;
+            const em = document.getElementById('reg-email').value;
+            const p = document.getElementById('reg-pass').value;
+            const errBox = document.getElementById('reg-error');
+
+            errBox.style.display = 'none';
+
+            try {
+                // MODIFICAT: Acum merge direct pe /auth/register
+                const res = await fetch(`${API_BASE_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ username: u, email: em, password: p })
+                });
+
+                const data = await res.json();
+
+                if(data.success) {
+                    alert("Cont creat cu succes! Te rog să te loghezi.");
+                    switchModal('login');
+                    document.getElementById('login-username').value = u;
+                } else {
+                    errBox.innerText = data.message || "Eroare la creare";
+                    errBox.style.display = 'block';
+                }
+            } catch (err) {
+                console.error(err);
+                errBox.innerText = "Eroare de conexiune la server.";
+                errBox.style.display = 'block';
+            }
+        }
+
+        // === LOGICA UI (ANIMATII & MODALS) ===
+        window.addEventListener('DOMContentLoaded', () => {
+            const headerLogo = document.getElementById('logoBox');
+            if (headerLogo) { setTimeout(() => headerLogo.classList.remove('is-loading'), 400); }
+
+            const heroLogo = document.getElementById('heroLogo');
+            const heroWrap = document.getElementById('heroLogoWrap');
+
+            if (heroLogo) {
+                setTimeout(() => heroLogo.classList.remove('is-loading'), 300);
+                setTimeout(() => {
+                    heroLogo.classList.remove('is-dealing');
+                    heroLogo.classList.add('is-spread');
+                }, 2600);
+                setTimeout(() => {
+                    if (heroWrap) heroWrap.classList.add('glow-active');
+                }, 2800);
+            }
+
+            setInterval(() => {
+                document.querySelectorAll('.seka-logo-container').forEach(logo => {
+                    logo.classList.add('show-seven');
+                    setTimeout(() => logo.classList.remove('show-seven'), 2000);
+                });
+            }, 8000);
+        });
+
+        const goldContainer = document.createElement('div');
+        goldContainer.className = 'gold-particle-container';
+        document.body.appendChild(goldContainer);
+
+        for (let i = 0; i < 40; i++) {
+            const speck = document.createElement('div');
+            speck.className = 'gold-speck';
+            speck.style.left = Math.random() * 100 + '%';
+            speck.style.width = Math.random() * 3 + 1 + 'px';
+            speck.style.height = speck.style.width;
+            speck.style.animationDuration = Math.random() * 10 + 10 + 's';
+            speck.style.animationDelay = Math.random() * -20 + 's';
+            goldContainer.appendChild(speck);
+        }
+
+        function openModal(type) {
+            closeModals();
+            document.querySelectorAll('.error-message').forEach(el => el.style.display = 'none');
+            const modal = document.getElementById('modal-' + type);
+            if (modal) { modal.classList.add('active'); }
+        }
+
+        function closeModals() {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+        }
+
+        function switchModal(type) {
+            closeModals();
+            setTimeout(() => openModal(type), 200);
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) closeModals();
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModals();
+        });
+
+        function togglePass(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        function googleAuth() {
+            alert('Google OAuth va fi configurat pe server in curand.');
+        }
+    </script>
+</body>
+</html>
